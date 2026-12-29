@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "mkdir -p public && if [ -f web/index.html ]; then cp -R web/. public/; elif [ -f index.html ]; then cp index.html public/ && for f in app.js style.css kishan.webp; do if [ -f \"$f\" ]; then cp \"$f\" public/; fi; done; else cp Kishan-Portfolio.html public/index.html; fi",
+  "buildCommand": "set -e; out=$PWD/public; mkdir -p public; [ ! -f web/index.html ] || cd web; for f in app.js style.css kishan.webp; do [ ! -f \"$f\" ] || cp \"$f\" \"$out/\"; done; set -- index.html Kishan-Portfolio*.html; [ -f \"$1\" ] || shift; cp \"$1\" \"$out/index.html\"",
   "outputDirectory": "public"
 }
