@@ -317,6 +317,14 @@ body:has(#stage.busy) .finial{visibility:hidden}
 .achievements a{margin-top:auto;padding-top:16px;font:600 14px Arial;text-decoration:underline;text-underline-offset:4px}
 .achievements a:hover{transform:translateY(-2px)}
 @media(max-width:780px){.achievements ul{grid-template-columns:1fr}.achievements li{padding:21px}.achievements h3{font-size:21px}}
+/* Compact school results */
+.grade.school{padding-block:clamp(13px,1.25vw,18px);margin-top:12px}
+.grade.school time{margin-bottom:2px}
+.grade.school p{line-height:1.3;margin-top:3px}
+.grade.school .board{font-weight:700;color:var(--berry)}
+.grade.school strong{font-size:clamp(28px,3.35vw,44px);text-align:center;white-space:nowrap}
+.grade.school .pct{font-size:.58em;vertical-align:.24em;margin-left:2px}
+.grade.school small{margin-top:4px;color:var(--muted);letter-spacing:.04em}
 </style>
 </head><body>
 <header>
@@ -457,7 +465,7 @@ const sections={
  Education:[
  ['2021 – 2025','National Institute of Technology, Jalandhar','Bachelor of Technology',[['7.70','CGPA']]],
  ['2021','Joint Entrance Examination','', [['98.9 percentile','JEE Main'],['11,343','AIR JEE Main Rank'],['9,826','AIR JEE Adv Rank']]],
- ['2021','Class XII','Sri Chaitanya Techno School, Bengaluru',[['95.2%','Percent']]],
+ ['2021','Class XII: PCMC','Sri Chaitanya Techno School, Bengaluru',[['95.2%','Percent']]],
  ['2019','Class X','Narayana Olympiad School, Bengaluru',[['93.4%','Percent']]]],
  Experience:[
  ['July 2026 – Present','Product Manager',["Launched a self-service safety website and tracked drop-offs from product selection to payment.", "Led Pivot Boost, a platform that extracts and publishes tenders for business buyers.", "Introduced ₹1 penny-drop checks to verify bank accounts before issuing credit."],[['₹25 lakh+','Monthly revenue from the safety website'],['160+','Paying companies on Pivot Boost'],['₹2.8 crore+','Losses prevented by penny-drop checks']],null,'Birla Pivot, Aditya Birla Group'],
@@ -487,10 +495,13 @@ function render(section){
   cards.innerHTML=sections[section].map(([date,title,copy,stats=[],repo,company],index)=>{
     if(section==='Education' && index!==1){
       const degree=index===0;
-      return `<article class="grade"><div><time>${date}</time><h3>${title}</h3>
+      const score = degree
+        ? '<small>CGPA</small>' + stats[0][0]
+        : stats[0][0].replace('%', '<span class="pct">%</span>') + '<small>Score</small>';
+      return `<article class="grade${degree?'':' school'}"><div><time>${date}</time><h3>${title}</h3>
       ${degree?'<b>Stream: Information Technology</b>':''}<p>${copy}</p>
-      ${degree?'':'<p>Central Board of Secondary Education</p>'}</div>
-      <strong>${degree?'<small>CGPA</small>':''}${stats[0][0]}</strong></article>`;
+      ${degree?'':'<p class="board">Central Board of Secondary Education</p>'}</div>
+      <strong>${score}</strong></article>`;
     }
     const metrics=stats.map(([value,label],j)=>`<div style="--j:${j}"><strong>${value}</strong><span>${label}</span></div>`).join('');
     return `<article class="${section==='Impact'?'impact':''}" style="--i:${index}"><div class="row"><div class="titleLinks"><h3>${title}</h3>
@@ -548,7 +559,7 @@ function select(tab){
   cards.setAttribute('aria-labelledby',tab.id);
   render(tab.textContent);
 }
-Object.keys(sections).forEach((name,i)=>{
+['Impact', 'Experience', 'Projects', 'Education'].forEach((name,i)=>{
   const b=document.createElement('button');
   b.id='tab'+i;b.textContent=name;b.setAttribute('role','tab');b.setAttribute('aria-controls','cards');
   b.onclick=()=>select(b);
