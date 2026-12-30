@@ -559,7 +559,7 @@ function select(tab){
   cards.setAttribute('aria-labelledby',tab.id);
   render(tab.textContent);
 }
-['Impact', 'Experience', 'Projects', 'Education'].forEach((name,i)=>{
+['Experience', 'Projects','Impact','Education'].forEach((name,i)=>{
   const b=document.createElement('button');
   b.id='tab'+i;b.textContent=name;b.setAttribute('role','tab');b.setAttribute('aria-controls','cards');
   b.onclick=()=>select(b);
